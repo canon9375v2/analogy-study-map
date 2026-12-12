@@ -1,6 +1,6 @@
 ---
 name: bug
-description: 有系統地調試：先蒐集重現步驟、預期與實際結果、完整錯誤訊息，列出可能原因並逐一驗證，找到根本原因後才修改，修完再驗證。只要使用者說「壞了」「有 bug」「出錯」「跑不起來」「怎麼會這樣」「報錯」，或貼上錯誤訊息、截圖、traceback，就用這個 skill。Structured debugging: reproduce, hypothesize, verify, then fix.
+description: "有系統地調試：先蒐集重現步驟、預期與實際結果、完整錯誤訊息，列出可能原因並逐一驗證，找到根本原因後才修改，修完再驗證。只要使用者說「壞了」「有 bug」「出錯」「跑不起來」「怎麼會這樣」「報錯」，或貼上錯誤訊息、截圖、traceback，就用這個 skill。Structured debugging: reproduce, hypothesize, verify, then fix."
 ---
 
 # /bug：先找原因，再動手修
