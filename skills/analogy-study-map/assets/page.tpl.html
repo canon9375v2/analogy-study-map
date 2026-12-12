@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Noto+Sans+HK:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1c1b19,#ecebe7);--mut:light-dark(#6b675f,#a3a09a);
+--ground:light-dark(#efe8da,#1a1d21);--region:light-dark(#f8f5ef,#1f2227);--card:light-dark(#ffffff,#262a30);--line:light-dark(#d8cfbd,#3a3f47);
+--tile:light-dark(#ffffff,#f1ede4);--acc:#e8590c;--accs:light-dark(#fff0e4,#3d2412);
+--g:light-dark(#ece8e0,#2e3137);--o:light-dark(#ffe1c7,#5a3417);--b:light-dark(#d6eafc,#163a5c);
+--gs:light-dark(#b9b4a9,#6c6f75);--os:#f0731f;--bs:#3b8fe0;--tc:light-dark(#c2410c,#ff9a5c);--bt:light-dark(#1d6fc4,#7cbcff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+header{padding:20px max(3vw,16px) 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;border-bottom:1px solid var(--line)}
+h1{font:800 clamp(28px,3.4vw,40px)/1.05 Figtree,"Noto Sans HK",sans-serif;margin:0}
+header p{margin:0;color:var(--mut);font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,40vw,640px)}
+#map{position:relative;background:var(--ground);padding:22px max(2vw,16px) 40px}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+#links path{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:6 5}
+#links text{fill:var(--mut);font-size:13px;paint-order:stroke;stroke:var(--ground);stroke-width:5px}
+.zone+.zone{margin-top:40px}
+.zone.dashed{border:2px dashed var(--line);border-radius:22px;background:var(--region);padding:16px clamp(10px,1.6vw,22px) 22px}
+.zone.box{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 18px}
+.kids.row{display:flex;flex-wrap:wrap;gap:22px 28px;align-items:flex-start}
+.kids.row>*{flex:1 1 var(--basis,420px);margin-top:0!important}
+.kids.spread{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-start}
+.kids.spread>*{margin-top:0!important}
+.kids.center{display:flex;justify-content:center}
+.kids.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:30px 26px}
+.kids.grid>*{margin-top:0!important}
+.kids.col>*+*{margin-top:34px}
+.zl{display:inline-block;border:0;background:none;padding:4px 8px;margin:-4px 0 6px -8px;border-radius:8px;font-weight:700;text-align:start}
+button.zl{cursor:pointer}
+button.zl:hover,button.zl.on{background:var(--accs)}
+.zl small{font-weight:500;color:var(--mut)}
+.dist{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 14px;align-items:start}
+.dist.solo,.dist.compact{display:block}
+.dist.compact{max-width:min(400px,100%)}
+.dist.compact:not(:has(.grp)){max-width:180px}
+.dist.compact>div{margin-top:6px}
+.o{display:flex;flex-direction:column;align-items:center;gap:3px;width:94px;padding:6px 3px 8px;border:0;border-radius:14px;background:none;cursor:pointer;text-align:center}
+.o .pic{display:grid;place-items:center;width:72px;height:66px;border-radius:14px;background:var(--tile);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.o img{width:62px;height:56px}
+.o.big{width:132px}
+.o.big .pic{width:124px;height:112px;border-radius:20px}
+.o.big img{width:114px;height:102px}
+.o .nm{font-size:14px;line-height:1.25}
+.o .an{font-size:13px;line-height:1.3;color:var(--mut)}
+.o:hover .pic{box-shadow:0 0 0 2px var(--acc)}
+.o.on{background:var(--accs)}
+.o.on .pic{box-shadow:0 0 0 3px var(--acc)}
+.o:disabled{cursor:default}
+.o:disabled:hover .pic{box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.o:focus-visible,.chip:focus-visible,.zl:focus-visible,#panel button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gh{font-size:14px;color:var(--tc);margin:2px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:2px}
+.grp+.grp{margin-top:10px}
+.ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;cursor:pointer}
+.chip:hover,.chip.on{border-color:var(--acc);background:var(--accs)}
+#panel{position:sticky;top:0;height:100vh;overflow-y:auto;border-left:1px solid var(--line);background:var(--bg);padding:20px clamp(16px,2vw,28px) 60px}
+#close{display:none}
+.ph{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.ph .pic{flex:none;display:grid;place-items:center;width:112px;height:100px;border-radius:18px;background:var(--tile);box-shadow:0 0 0 1px var(--line)}
+.ph img{width:100px;height:90px}
+.crumb{margin:0;font-size:14px;color:var(--mut)}
+.crumb button{border:0;background:none;padding:0;color:var(--tc);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+h2{font:800 clamp(28px,2.6vw,36px)/1.05 Figtree,"Noto Sans HK",sans-serif;margin:2px 0 4px}
+.ph .an{margin:0;font-weight:700;color:var(--tc)}
+.lead{font-size:17px;margin:0 0 4px}
+.en{margin:0 0 6px;color:var(--mut);font-size:15px}
+h3{font-size:15px;margin:26px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+ul{margin:0;padding-left:1.2em}
+li{margin:4px 0}
+.nums{display:flex;flex-wrap:wrap;gap:10px}
+.nums div{background:var(--g);border-radius:12px;padding:8px 12px;min-width:110px;flex:1 1 110px}
+.nums b{display:block;font:800 24px/1.1 Figtree,"Noto Sans HK",sans-serif}
+.nums span{font-size:13px;color:var(--mut)}
+.kw div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kw b{color:var(--acc)}
+.trap li::marker{content:"⚠ "}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.dgw{overflow-x:auto;padding-bottom:6px}
+.sz{position:relative}
+.dg{position:absolute;left:0;top:0;transform-origin:0 0;font-size:14px;line-height:20px}
+.dg>div,.dg>table{position:absolute}
+.dg .s{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 8px;border-radius:4px;font-size:13.5px;line-height:19px}
+.dg .s.rounded{border-radius:12px}
+.dg .s.hol{border:1.5px solid var(--ink)}
+.dg .s.diamond{padding:0 20px}
+.dg .s.diamond svg{position:absolute;inset:0;width:100%;height:100%}
+.dg .s.diamond span{position:relative}
+.dg table{border-collapse:collapse;font-size:13.5px;line-height:20px;table-layout:fixed}
+.dg td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;background:var(--bg)}
+.dg tr:first-child td{background:var(--g);font-weight:700}
+.dg td.f{background:var(--o)}
+.dg svg.ov{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.empty{color:var(--mut)}
+@media (max-width:999px){
+ .wrap{display:block}
+ #panel{position:fixed;left:0;right:0;bottom:0;top:auto;height:min(78vh,760px);border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .25s;z-index:5;padding-top:12px}
+ #panel.open{transform:none}
+ #close{display:block;position:sticky;top:0;margin:0 0 6px auto;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;z-index:2}
+}
+@media (max-width:640px){
+ .dist{grid-template-columns:minmax(0,1fr)}
+ .dist>.o.big{justify-self:start}
+ #links{display:none}
+ .kids.spread{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>{{TITLE}}</h1><p>{{SUBTITLE}}</p></header>
+<div class="wrap">
+ <div id="map"><svg id="links" aria-hidden="true"></svg><div id="zones"></div></div>
+ <aside id="panel" aria-live="polite">
+  <button id="close" type="button">關閉展示板</button>
+  <div id="pv"><p class="empty">撳左邊任何一件實物睇細節。</p></div>
+ </aside>
+</div>
+<script>
+{
+const {T,D,IMG,L,DG}=/*DATA*/;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/&lt;(\/?)b&gt;/g,'<$1b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const PLAIN='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100"><rect x="30" y="22" width="60" height="56" rx="10" fill="#e9e4da" stroke="#1c1b19" stroke-width="3"/><circle cx="60" cy="50" r="10" fill="#ffd8a8" stroke="#1c1b19" stroke-width="3"/></svg>');
+const pic=id=>IMG[id]||(D[id]&&IMG[D[id].p])||PLAIN;
+
+/* map: zones hold zones or districts; a district = one main object plus groups of its variants */
+function obj(id,lab,big,stat){
+  const d=D[id];
+  if(!lab)lab=d?`**${d.n}**\n${d.a.split(/[：:，,]/)[0]}`:id;
+  let [nm,...rest]=lab.split('\n');
+  if(!rest.length&&nm.includes(' · ')){const k=nm.indexOf(' · ');rest=[nm.slice(k+3)];nm=nm.slice(0,k)}
+  const ok=!!d&&!stat;
+  return `<button class="o${big?' big':''}" data-id="${esc(id)}" type="button"${ok?'':' disabled'}><span class="pic"><img src="${pic(id)}" alt=""></span><span class="nm">${md(nm)}</span>${rest.length?`<span class="an">${md(rest.join(' '))}</span>`:''}</button>`;
+}
+function dist(d){
+  const key=d.key||d.district;
+  const subs=(d.groups||[]).map(g=>`<div class="grp">${g.h?`<div class="gh">${md(g.h)}</div>`:''}<div class="row">${g.items.map(it=>typeof it==='string'?obj(it):obj(it.id,it.label)).join('')}</div></div>`).join('');
+  const ex=(d.extras||[]).length?`<div class="ex"><span>${esc(L.extrasLabel||'同類（未畫）：')}</span>${d.extras.map(x=>`<button class="chip" type="button" data-id="${esc(x)}">${esc(D[x]?D[x].n:x)}</button>`).join('')}</div>`:'';
+  const solo=!subs&&!ex;
+  return `<div class="dist${solo?' solo':d.compact?' compact':''}" id="d-${esc(key)}">${obj(d.district,d.label,1,d.static)}${solo?'':`<div>${subs}${ex}</div>`}</div>`;
+}
+function zone(z){
+  if(z.district)return dist(z);
+  const head=z.label?(z.entry&&D[z.entry]?`<button class="zl" type="button" data-id="${esc(z.entry)}">${md(z.label)}${z.note?` <small>${md(z.note)}</small>`:''}</button>`:`<div class="zl">${md(z.label)}${z.note?` <small>${md(z.note)}</small>`:''}</div>`):'';
+  const st=z.basis?` style="--basis:${+z.basis}px"`:'';
+  return `<div class="zone ${esc(z.style||'plain')}"${z.id?` id="z-${esc(z.id)}"`:''}>${head}<div class="kids ${esc(z.dir||'col')}"${st}>${(z.children||[]).map(zone).join('')}</div></div>`;
+}
+$('#zones').innerHTML=L.zones.map(zone).join('');
+
+/* dashed paths between objects */
+const map=$('#map'),lk=$('#links');
+const anchor=k=>$(`#d-${CSS.escape(k)} .o.big .pic`)||$(`#z-${CSS.escape(k)}`);
+function drawLinks(){
+  const c=map.getBoundingClientRect();
+  lk.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs>'+(L.links||[]).map(([a,b,t])=>{
+    const A=anchor(a),Bn=anchor(b);if(!A||!Bn)return'';
+    const r=A.getBoundingClientRect(),s=Bn.getBoundingClientRect();
+    const ax=r.left+r.width/2-c.left,ay=r.top+r.height/2-c.top,bx=s.left+s.width/2-c.left,by=s.top+s.height/2-c.top;
+    let x1,y1,x2,y2,d;
+    if(s.top>=r.bottom-4){x1=ax;y1=r.bottom-c.top;x2=bx;y2=s.top-c.top-2;const m=(y1+y2)/2;d=`M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`}
+    else{const right=bx>ax;x1=right?r.right-c.left:r.left-c.left;y1=ay;x2=right?s.left-c.left-2:s.right-c.left+2;y2=by;const m=(x1+x2)/2;d=`M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`}
+    return `<path d="${d}" marker-end="url(#ah)" style="color:var(--mut)"/>${t?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}" text-anchor="middle">${esc(t)}</text>`:''}`;
+  }).join('');
+}
+new ResizeObserver(drawLinks).observe(map);
+
+/* diagram renderer: positioned boxes, text and tables, with lines and arrows in one SVG on top */
+const FILL={gray:'var(--g)',orange:'var(--o)',blue:'var(--b)'},SOLID={gray:'var(--gs)',orange:'var(--os)',blue:'var(--bs)'};
+const INK={ink:'currentColor',terracotta:'var(--tc)',blue:'var(--bt)',orange:'var(--os)',gray:'var(--mut)'};
+function drawDiag(host,els){
+  host.innerHTML='';const N={},lines=[];
+  for(const e of els){
+    if(e.type==='shape'){
+      const n=document.createElement('div');
+      n.className='s '+(e.kind||'rect')+(e.hollow?' hol':'');
+      n.style.cssText=`left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;`+(e.hollow||e.kind==='diamond'?'':`background:${e.text?FILL[e.color]:SOLID[e.color]};`);
+      n.innerHTML=(e.kind==='diamond'?`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,50 50,99 1,50" fill="${FILL[e.color]}"/></svg>`:'')+`<span>${md(e.text||'')}</span>`;
+      host.append(n);N[e.id]=n;
+    }else if(e.type==='text'){
+      const n=document.createElement('div');
+      n.style.cssText=`left:${e.x}px;top:${e.y}px;width:${e.wrap}px;text-align:${e.textAlign||'left'};color:${INK[e.color]||'inherit'}`;
+      n.innerHTML=md(e.text);host.append(n);N[e.id]=n;
+    }else if(e.type==='table'){
+      const cols=Object.entries(e.cols).sort((a,b)=>a[1].at-b[1].at);
+      const rows=Object.entries(e.rows).sort((a,b)=>a[1].at-b[1].at);
+      const t=document.createElement('table');
+      t.style.cssText=`left:${e.x}px;top:${e.y}px;width:${cols.reduce((s,c)=>s+c[1].w,0)}px`;
+      t.innerHTML=`<colgroup>${cols.map(c=>`<col style="width:${c[1].w}px">`).join('')}</colgroup>`+rows.map(([rk,r])=>`<tr>${cols.map(([ck])=>`<td${e.fills&&e.fills[rk]&&e.fills[rk][ck]?' class="f"':''}>${md(r[ck]||'')}</td>`).join('')}</tr>`).join('');
+      host.append(t);N[e.id]=t;
+    }else lines.push(e);
+  }
+  let R=0,Bm=0;
+  for(const c of host.children){R=Math.max(R,c.offsetLeft+c.offsetWidth);Bm=Math.max(Bm,c.offsetTop+c.offsetHeight)}
+  const rc=n=>({x:n.offsetLeft,y:n.offsetTop,w:n.offsetWidth,h:n.offsetHeight});
+  const at=(r,s)=>s==='left'?[r.x,r.y+r.h/2]:s==='right'?[r.x+r.w,r.y+r.h/2]:s==='top'?[r.x+r.w/2,r.y]:[r.x+r.w/2,r.y+r.h];
+  let svg='';
+  for(const e of lines){
+    if(e.type==='stroke'){
+      const p=[];for(let i=0;i<e.points.length;i+=2){p.push((e.x+e.points[i])+','+(e.y+e.points[i+1]));R=Math.max(R,e.x+e.points[i]);Bm=Math.max(Bm,e.y+e.points[i+1])}
+      svg+=`<polyline points="${p.join(' ')}" fill="none" stroke="${INK[e.color]||'currentColor'}" stroke-width="${e.width||2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }else if(e.type==='arrow'&&N[e.from]){
+      const a=rc(N[e.from]);let fs=e.fromSide,ts=e.toSide,p2;
+      if(Array.isArray(e.to)){p2=e.to}else{
+        if(!N[e.to])continue;const b=rc(N[e.to]);
+        if(!fs||!ts){const dx=(b.x+b.w/2)-(a.x+a.w/2),dy=(b.y+b.h/2)-(a.y+a.h/2);
+          if(Math.abs(dy)>Math.abs(dx)){fs=fs||(dy>0?'bottom':'top');ts=ts||(dy>0?'top':'bottom')}else{fs=fs||(dx>0?'right':'left');ts=ts||(dx>0?'left':'right')}}
+        p2=at(b,ts);
+      }
+      const p1=at(a,fs||'bottom');let d;
+      if(fs==='bottom'||fs==='top'){const m=(p1[1]+p2[1])/2;d=`M${p1[0]} ${p1[1]}V${m}H${p2[0]}V${p2[1]}`}
+      else{const m=(p1[0]+p2[0])/2;d=`M${p1[0]} ${p1[1]}H${m}V${p2[1]}H${p2[0]}`}
+      svg+=`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#dah)"/>`;
+      if(e.label)svg+=`<text x="${(p1[0]+p2[0])/2+6}" y="${(p1[1]+p2[1])/2-4}" font-size="13" fill="currentColor">${esc(e.label)}</text>`;
+    }
+  }
+  const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','ov');
+  o.setAttribute('width',R);o.setAttribute('height',Bm);
+  o.innerHTML='<defs><marker id="dah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>'+svg;
+  host.append(o);
+  host.dataset.w=R;host.dataset.h=Bm;fit(host);
+}
+function fit(host){
+  const R=+host.dataset.w,H=+host.dataset.h,avail=host.parentElement.parentElement.clientWidth;
+  const s=Math.max(.74,Math.min(1,avail/R));
+  host.style.width=R+'px';host.style.height=H+'px';host.style.transform=`scale(${s})`;
+  host.parentElement.style.width=R*s+'px';host.parentElement.style.height=H*s+'px';
+}
+
+/* display board */
+const panel=$('#panel'),pv=$('#pv');
+const kids=id=>Object.values(D).filter(x=>x.p===id);
+function show(id){
+  const d=D[id];if(!d)return;
+  const par=d.p?D[d.p]:null;
+  const rel=par?kids(par.i).filter(x=>x.i!==id):kids(id);
+  pv.innerHTML=`<div class="ph"><span class="pic"><img src="${pic(id)}" alt=""></span><div>
+   <p class="crumb">${par?`<button type="button" data-id="${esc(par.i)}">${esc(par.n)}</button> › `:''}${esc(d.c||'')}</p>
+   <h2>${esc(d.n)}</h2><p class="an">${md(d.a)}</p></div></div>
+   <p class="lead">${md(d.o)}</p>${d.e?`<p class="en"><i>${md(d.e)}</i></p>`:''}
+   ${DG[id]?`<h3>圖解</h3><div class="dgw"><div class="sz"><div class="dg"></div></div></div>`:''}
+   ${d.num?`<h3>要記嘅數字</h3><div class="nums">${d.num.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
+   ${d.pts?`<h3>重點</h3><ul>${d.pts.map(p=>`<li>${md(p)}</li>`).join('')}</ul>`:''}
+   ${d.kw?`<h3>題目見到…就揀</h3><div class="kw">${d.kw.map(([q,a])=>`<div><span>${md(q)}</span><b>${md(a)}</b></div>`).join('')}</div>`:''}
+   ${d.trap?`<h3>陷阱</h3><ul class="trap">${d.trap.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`:''}
+   ${d.gap?`<h3>比喻唔啱嘅地方</h3><p>${md(d.gap)}</p>`:''}
+   ${d.q?`<h3>自測（撳開睇答案）</h3>${d.q.map(([q,a])=>`<details><summary>${md(q)}</summary><p>${md(a)}</p></details>`).join('')}`:''}
+   ${rel.length?`<h3>${par?'同組其他':'下面嘅類型'}</h3><div class="rel">${rel.map(x=>`<button class="chip" type="button" data-id="${esc(x.i)}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
+  panel.scrollTop=0;panel.classList.add('open');
+  const host=pv.querySelector('.dg');if(host)drawDiag(host,DG[id]);
+  document.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===id&&!b.closest('#panel')));
+}
+new ResizeObserver(()=>{const h=pv.querySelector('.dg');if(h&&h.dataset.w)fit(h)}).observe(panel);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-id]');if(!b||b.disabled)return;
+  const id=b.dataset.id;
+  if(location.hash==='#'+id)show(id);else location.hash=id;
+});
+$('#close').addEventListener('click',()=>panel.classList.remove('open'));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const start=location.hash.slice(1);
+if(D[start])show(start);
+else if(T.start&&D[T.start]&&matchMedia('(min-width:1000px)').matches)show(T.start);
+}
+</script>
+</body>
+</html>
