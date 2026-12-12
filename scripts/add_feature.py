@@ -9,7 +9,7 @@ new.json:
   "diagrams": {"id": [blocks]},               optional
   "place": [                                  where each new thing goes on the map
     {"id": "x", "into": "<district key>", "group": "<heading text, or its index>", "label": "**X**\\nshort"},
-    {"id": "x", "into": "<district key>", "new_group": "**Heading** · 中文"},
+    {"id": "x", "into": "<district key>", "new_group": "**Precise type name**"},
     {"id": "x", "extra_of": "<district key>"},
     {"district": {...district node...}, "zone": "<zone id>", "after": "<district key or omit for end>"},
     {"zone_node": {...zone node...}, "zone": "<parent zone id, or omit for top level>"}

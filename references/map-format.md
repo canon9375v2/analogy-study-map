@@ -2,18 +2,25 @@
 
 ```json
 {
-  "title": "AWS 城市展示板",
-  "subtitle": "撳城入面任何一件實物，展示板就會顯示佢嘅比喻、圖解、數字同考試重點。",
+  "title": "AWS City Map",
+  "subtitle": "Click any object in the city to see its analogy, diagrams, numbers and exam points.",
   "search": "One or two English sentences on what the page is, for artifact search.",
-  "theme": {"name": "城市", "why": "why this world fits; read again when adding features"},
+  "theme": {"name": "City", "why": "why this world fits; read again when adding features"},
   "sources": ["what the content was built from"],
   "start": "ec2",
+  "lang": "en",
+  "labels": {},
   "entries": {},
   "images": {},
   "diagrams": {},
-  "layout": {"zones": [], "links": [], "extrasLabel": "同類（未畫）："}
+  "layout": {"zones": [], "links": [], "extrasLabel": "Same family (not drawn): "}
 }
 ```
+
+`lang` (default `en`) is the page's language tag. `labels` overrides the board's fixed text for a map written in
+another language; any key left out keeps its English default: `close`, `empty`, `extras`, `diagram`, `numbers`,
+`points`, `keywords`, `traps`, `gap`, `selftest`, `siblings`, `children`. Example:
+`{"lang": "es", "labels": {"diagram": "Diagrama", "traps": "Trampas", "selftest": "Autoevaluación"}}`.
 
 `start` is the entry the board shows when the page opens on a wide screen.
 
@@ -26,18 +33,18 @@ Key = a short stable id (`ec2-spot`, `s3-glacier-flexible`). Fields:
 | `n` | yes | the name as the exam writes it: `Spot Instances` |
 | `p` |  | parent entry id (variants point to their main object); drives the breadcrumb and sibling chips |
 | `c` |  | the type name: `Purchasing option`, `Storage class` |
-| `a` | yes | the analogy, short: `執平貨臨記：空房拍賣，隨時被趕` (first clause becomes the tile caption) |
+| `a` | yes | the analogy, short: `Bargain temp worker: bids on empty rooms, can be evicted anytime` (first clause becomes the tile caption) |
 | `o` | yes | one-line explanation in the user's language |
 | `e` |  | the same in English (shown in italics) |
 | `pts` |  | 3–6 key points; `**bold**` or `<b>` for the words to remember |
-| `num` |  | `[["~90%", "最高折扣"], ["2 分鐘", "中斷預警"]]`: numbers worth memorising |
-| `kw` |  | `[["題目講…", "答 …"]]`: exam keyword → answer |
+| `num` |  | `[["~90%", "max discount"], ["2 min", "interruption notice"]]`: numbers worth memorising |
+| `kw` |  | `[["question says…", "answer …"]]`: exam keyword → answer |
 | `trap` |  | common wrong answers / confusions |
 | `gap` |  | where the analogy misleads |
 | `q` |  | `[["question", "answer with the reason"]]`: self-test, at least one per testable entry |
 
 Write the content yourself from the material, paraphrased. Make `kw` and `q` scenario-shaped, the way exam questions
-are ("公司要… 最平/最快/最少管理 …"), and give the reason in each answer, not only the letter.
+are ("a company needs… cheapest / fastest / least management …"), and give the reason in each answer, not only the letter.
 
 ## layout
 
@@ -45,7 +52,7 @@ are ("公司要… 最平/最快/最少管理 …"), and give the reason in each
 
 **Zone** (an area of the world):
 ```json
-{"id": "region", "label": "Region · 城市", "note": "（例如 ap-east-1）", "entry": "region-az",
+{"id": "region", "label": "Region · the city", "note": "(e.g. us-east-1)", "entry": "region-az",
  "style": "dashed", "dir": "col", "basis": 560, "children": [ ...zones or districts... ]}
 ```
 - `style`: `plain` (default, invisible), `dashed` (a big area such as a city/region), `box` (a card such as an AZ).
@@ -56,13 +63,13 @@ are ("公司要… 最平/最快/最少管理 …"), and give the reason in each
 
 **District** (one main object and its variants):
 ```json
-{"district": "ec2", "key": "ec2a", "label": "**EC2** · 員工工位",
- "groups": [{"h": "**Purchasing options** · 收費模式（點請人）",
-             "items": [{"id": "ec2-spot", "label": "**Spot**\n執平貨，隨時被趕走"}, "ec2-reserved"]}],
+{"district": "ec2", "key": "ec2a", "label": "**EC2** · staff desks",
+ "groups": [{"h": "**Purchasing options** · how staff are hired",
+             "items": [{"id": "ec2-spot", "label": "**Spot**\nbargain temp, can be sent home anytime"}, "ec2-reserved"]}],
  "extras": ["ec2-precision"], "compact": false}
 ```
 - `label`: `**Name** · caption` or `**Name**\ncaption`; omitted → built from the entry.
-- `groups`: variant families, each headed by its precise type name in English · 中文. Items are ids or
+- `groups`: variant families, each headed by its precise type name in English, optionally followed by `· a short gloss in the map's language`. Items are ids or
   `{id, label}`.
 - `extras`: related entries without their own picture, shown as chips.
 - `key`: needed only when the same entry appears twice (EC2 in two AZs).
@@ -70,7 +77,7 @@ are ("公司要… 最平/最快/最少管理 …"), and give the reason in each
 - `static: true` with an id that is not an entry (e.g. `"user"`): decorative, not clickable; still needs an image.
 
 **links**: `[["from", "to", "label"], ...]`, from/to = district keys or zone ids. Drawn as dashed arrows; keep to
-the 6–10 relations that explain the system, labelled with what flows (`查地址`, `入城`, `mount target 攞貨`).
+the 6–10 relations that explain the system, labelled with what flows (`looks up address`, `enters city`, `fetches via mount target`).
 
 ## diagrams
 
@@ -79,10 +86,10 @@ the 6–10 relations that explain the system, labelled with what flows (`查地�
 
 ```json
 [
-  {"title": "Spot 價格 vs 你出嘅 max price"},
-  {"flow_h": ["市價升過 max price", "2 分鐘預警", "stop／terminate"], "colors": ["gray", "gray", "orange"]},
+  {"title": "Spot price vs your max price"},
+  {"flow_h": ["market price passes max price", "2-minute notice", "stop / terminate"], "colors": ["gray", "gray", "orange"]},
   {"bars": [["On-Demand", 0, "0%"], ["Reserved", 72, "72%"], ["Spot", 90, "90%"]], "hl": 2},
-  {"table": [["", "CNAME", "Alias"], ["root domain", "唔得", "得"]], "widths": [200, 180, 180], "hl_rows": [1]}
+  {"table": [["", "CNAME", "Alias"], ["root domain", "no", "yes"]], "widths": [200, 180, 180], "hl_rows": [1]}
 ]
 ```
 

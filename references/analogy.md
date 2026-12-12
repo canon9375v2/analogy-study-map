@@ -29,27 +29,27 @@ highest total, but say why in a sentence; a lower-scoring familiar world can bea
 
 Give the user, per candidate (2–3 candidates):
 
-| 概念 | 比喻 |
+| Concept | Analogy |
 |---|---|
 | (6–8 of the most important concepts) | (their objects) |
 
-plus one line "唔啱嘅地方: …" and the score line. Then ask with AskUserQuestion, recommended first.
+plus one line "Where it breaks: …" and the score line. Then ask with AskUserQuestion, recommended first.
 
 ## Candidate worlds (starting points, not a fixed list)
 
-- **City / company (城市、公司)**: districts, reception, staff desks, warehouses, archive, guards, HR, CCTV.
+- **City / company**: districts, reception, staff desks, warehouses, archive, guards, HR, CCTV.
   Strong for cloud infrastructure: geography, traffic flow, storage tiers, security, scaling.
-- **Restaurant / central kitchen (餐廳、中央廚房)**: front desk, waiters, chefs, fridge vs freezer vs
+- **Restaurant / central kitchen**: front desk, waiters, chefs, fridge vs freezer vs
   supplier, order tickets, health inspector. Strong for request/queue/worker systems, caching, data pipelines.
-- **Hospital (醫院)**: triage, departments, records room, pharmacy, access badges. Strong for routing,
+- **Hospital**: triage, departments, records room, pharmacy, access badges. Strong for routing,
   permissions, records retention, compliance.
-- **Airport (機場)**: check-in, security, gates, baggage system, control tower. Strong for networking,
+- **Airport**: check-in, security, gates, baggage system, control tower. Strong for networking,
   security layers, queues, schedules.
-- **Human body (人體)**: organs, nerves, blood, immune system, memory. Strong for biology-like systems,
+- **Human body**: organs, nerves, blood, immune system, memory. Strong for biology-like systems,
   monitoring, defence, signalling; weaker for pricing.
-- **Factory / logistics (工廠、物流)**: production lines, warehouses, trucks, sorting centres. Strong for data
+- **Factory / logistics**: production lines, warehouses, trucks, sorting centres. Strong for data
   engineering, ETL, batch vs streaming, throughput.
-- **School (學校)**: classes, roles, timetables, exams, records. Strong for identity/roles, scheduling,
+- **School**: classes, roles, timetables, exams, records. Strong for identity/roles, scheduling,
   organisational policy.
 
 Mixing worlds is a smell: if one area needs a different world, it usually means the area should be its own zone

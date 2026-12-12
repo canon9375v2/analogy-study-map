@@ -1,6 +1,6 @@
 ---
 name: analogy-study-map
-description: 把讀書筆記／考試範圍變成「比喻實物圖 + 展示板」互動網頁：每個概念畫成一件實物（例如 EC2 = 員工工位、EFS = 中央倉），撳實物右邊展示板就顯示比喻、圖解、數字、考試關鍵字、陷阱同自測題。先分析揀咩比喻主題最貼，再問資料來源（本機路徑、網址或上載），亦可以喺已有嘅圖加新 feature。只要使用者想用比喻／實物圖／社會運作圖去溫書、記一堆 service 或概念之間嘅關係、話「畫晒全部 feature」「撳就彈細節」「考試拎100分」、或者要喺之前整嘅城市圖／展示板加新嘢，就用呢個 skill，就算佢冇講「map」或「artifact」。Turn study notes into a clickable analogy map of real-world objects with a detail board; also adds features to an existing map.
+description: "Turn study notes or an exam syllabus into an interactive analogy map: every concept is drawn as a real-world object (e.g. EC2 = a staff desk, EFS = a shared central warehouse), and clicking an object fills a display board with its analogy, diagrams, numbers to remember, exam keywords, traps and self-test questions. First analyses which analogy world fits best, asks where the material is (local path, web resource or upload), and can add new features to a map built earlier. Use it whenever someone wants to study with analogies or object pictures, memorise many services or concepts and how they relate, asks to draw every feature, wants click-to-see-details, wants to ace an exam with a visual overview, or wants to add something to an existing city map or display board, even if they never say map or artifact."
 ---
 
 # Analogy study map
@@ -10,13 +10,14 @@ relationships show (who calls whom, what sits inside what); on the right a displ
 object is clicked. The point is that a learner sees the whole subject on one screen without it turning into a wall
 of text: the map stays clean, and depth lives on the board.
 
-Reply in the user's language and register. If they write Cantonese, write the map, board text and chat replies in
-written Cantonese, with technical terms in English (`Spot Instances`, `storage class`) as they would be in the exam.
+Reply in the user's language and register, and write the map and board text in it too, keeping technical terms in
+English (`Spot Instances`, `storage class`) as they appear in the exam. For a map that is not in English, set `lang`
+and `labels` in map.json so the board's headings match (see `references/map-format.md`).
 
 ## Pick the mode first
 
 - **New map**: the user wants a subject turned into a map. Follow steps 1–6.
-- **Add features**: the user mentions an existing map (an artifact link, "上次個城市圖", "加 Lambda 落去").
+- **Add features**: the user mentions an existing map (an artifact link, "the city map from last time", "add Lambda to it").
   Go to "Adding features" below.
 
 ## 1. Ask where the material is
@@ -55,7 +56,7 @@ physical counterpart, whether the variants can be the *same object in different 
 vehicle classes), whether scale and cost read naturally, and how familiar the world is to this user. Show the user a
 short comparison: per candidate, a 6–8 row mapping of key concepts and the one place the analogy breaks. Recommend
 one and ask with AskUserQuestion (recommended option first). Skip the question only if the user already named the
-world ("用社會運作圖", "用廚房比喻").
+world ("draw it as a city", "use a kitchen analogy").
 
 Keep the chosen world consistent: every object belongs to it, no two concepts share an object, and where the analogy
 misleads, the entry's `gap` field says so plainly. A wrong intuition costs marks.
@@ -66,7 +67,7 @@ Read `references/map-format.md` for the full format. Work in a project folder th
 `<working directory>/study-maps/<subject-slug>/` (create it). The file holds:
 
 - `entries`: one per concept, with analogy, one-line explanation (+ English line), points, numbers, exam keywords,
-  traps, self-test questions with answers. This is where "考試拎100分" is won: every entry that the exam can test
+  traps, self-test questions with answers. This is where full marks are won: every entry that the exam can test
   gets `kw`, `trap` and at least one `q`. The build script lists the gaps.
 - `images`: one SVG picture per main object and per variant. Read `references/pictures.md` before drawing.
 - `diagrams`: a diagram for every entry where a picture explains better than words (flows, comparisons, tiers,
@@ -92,7 +93,7 @@ you created it.
 ## 6. Publish
 
 Read the artifact `guide` (topic `pages`) once per session, then publish both files with `publish_files`:
-`index.html` and `map.json` from `site/`, a title such as "<科目> 城市展示板", icon `map`. Keeping `map.json` in the
+`index.html` and `map.json` from `site/`, a title such as "<Subject> City Map", icon `map`. Keeping `map.json` in the
 artifact means a later session can add features even if the local folder is gone. Give the user the link, say what
 the map covers and what it doesn't, and list content gaps you left.
 
@@ -104,7 +105,7 @@ the map covers and what it doesn't, and list content gaps you left.
 2. Read the theme recorded in `map.json` (`theme`) and the existing objects, so the new feature joins the same
    world: decide whether it is a new variant of an existing object (a new item in a group), a new object in an
    existing zone (a new district), or a new area (a new zone). Tell the user in one line where it will go and why
-   that object fits, e.g. "Lambda → 外判散工，放喺 AZ 區 EC2 隔籬".
+   that object fits, e.g. "Lambda → a gig worker on call, placed in the AZ zone next to the EC2 staff desks".
 3. Write `new.json` (entries, images, diagrams, placement, links) and merge it:
    ```bash
    python3 <skill-dir>/scripts/add_feature.py <map.json> new.json      # --replace to correct an existing entry

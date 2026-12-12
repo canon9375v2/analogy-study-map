@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -129,13 +129,15 @@ details p{margin:8px 0 0}
 <div class="wrap">
  <div id="map"><svg id="links" aria-hidden="true"></svg><div id="zones"></div></div>
  <aside id="panel" aria-live="polite">
-  <button id="close" type="button">關閉展示板</button>
-  <div id="pv"><p class="empty">撳左邊任何一件實物睇細節。</p></div>
+  <button id="close" type="button"></button>
+  <div id="pv"><p class="empty"></p></div>
  </aside>
 </div>
 <script>
 {
 const {T,D,IMG,L,DG}=/*DATA*/;
+const LB=Object.assign({close:'Close board',empty:'Click any object on the map to see its details.',extras:'Same family (not drawn): ',diagram:'Diagram',numbers:'Numbers to remember',points:'Key points',keywords:'If the question says… pick',traps:'Traps',gap:'Where the analogy breaks',selftest:'Self-test (click to reveal)',siblings:'Others in this group',children:'Types below'},T.labels||{});
+document.getElementById('close').textContent=LB.close;document.querySelector('#pv .empty').textContent=LB.empty;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md=s=>esc(s).replace(/&lt;(\/?)b&gt;/g,'<$1b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
@@ -154,7 +156,7 @@ function obj(id,lab,big,stat){
 function dist(d){
   const key=d.key||d.district;
   const subs=(d.groups||[]).map(g=>`<div class="grp">${g.h?`<div class="gh">${md(g.h)}</div>`:''}<div class="row">${g.items.map(it=>typeof it==='string'?obj(it):obj(it.id,it.label)).join('')}</div></div>`).join('');
-  const ex=(d.extras||[]).length?`<div class="ex"><span>${esc(L.extrasLabel||'同類（未畫）：')}</span>${d.extras.map(x=>`<button class="chip" type="button" data-id="${esc(x)}">${esc(D[x]?D[x].n:x)}</button>`).join('')}</div>`:'';
+  const ex=(d.extras||[]).length?`<div class="ex"><span>${esc(L.extrasLabel||LB.extras)}</span>${d.extras.map(x=>`<button class="chip" type="button" data-id="${esc(x)}">${esc(D[x]?D[x].n:x)}</button>`).join('')}</div>`:'';
   const solo=!subs&&!ex;
   return `<div class="dist${solo?' solo':d.compact?' compact':''}" id="d-${esc(key)}">${obj(d.district,d.label,1,d.static)}${solo?'':`<div>${subs}${ex}</div>`}</div>`;
 }
@@ -256,14 +258,14 @@ function show(id){
    <p class="crumb">${par?`<button type="button" data-id="${esc(par.i)}">${esc(par.n)}</button> › `:''}${esc(d.c||'')}</p>
    <h2>${esc(d.n)}</h2><p class="an">${md(d.a)}</p></div></div>
    <p class="lead">${md(d.o)}</p>${d.e?`<p class="en"><i>${md(d.e)}</i></p>`:''}
-   ${DG[id]?`<h3>圖解</h3><div class="dgw"><div class="sz"><div class="dg"></div></div></div>`:''}
-   ${d.num?`<h3>要記嘅數字</h3><div class="nums">${d.num.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
-   ${d.pts?`<h3>重點</h3><ul>${d.pts.map(p=>`<li>${md(p)}</li>`).join('')}</ul>`:''}
-   ${d.kw?`<h3>題目見到…就揀</h3><div class="kw">${d.kw.map(([q,a])=>`<div><span>${md(q)}</span><b>${md(a)}</b></div>`).join('')}</div>`:''}
-   ${d.trap?`<h3>陷阱</h3><ul class="trap">${d.trap.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`:''}
-   ${d.gap?`<h3>比喻唔啱嘅地方</h3><p>${md(d.gap)}</p>`:''}
-   ${d.q?`<h3>自測（撳開睇答案）</h3>${d.q.map(([q,a])=>`<details><summary>${md(q)}</summary><p>${md(a)}</p></details>`).join('')}`:''}
-   ${rel.length?`<h3>${par?'同組其他':'下面嘅類型'}</h3><div class="rel">${rel.map(x=>`<button class="chip" type="button" data-id="${esc(x.i)}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
+   ${DG[id]?`<h3>${esc(LB.diagram)}</h3><div class="dgw"><div class="sz"><div class="dg"></div></div></div>`:''}
+   ${d.num?`<h3>${esc(LB.numbers)}</h3><div class="nums">${d.num.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
+   ${d.pts?`<h3>${esc(LB.points)}</h3><ul>${d.pts.map(p=>`<li>${md(p)}</li>`).join('')}</ul>`:''}
+   ${d.kw?`<h3>${esc(LB.keywords)}</h3><div class="kw">${d.kw.map(([q,a])=>`<div><span>${md(q)}</span><b>${md(a)}</b></div>`).join('')}</div>`:''}
+   ${d.trap?`<h3>${esc(LB.traps)}</h3><ul class="trap">${d.trap.map(t=>`<li>${md(t)}</li>`).join('')}</ul>`:''}
+   ${d.gap?`<h3>${esc(LB.gap)}</h3><p>${md(d.gap)}</p>`:''}
+   ${d.q?`<h3>${esc(LB.selftest)}</h3>${d.q.map(([q,a])=>`<details><summary>${md(q)}</summary><p>${md(a)}</p></details>`).join('')}`:''}
+   ${rel.length?`<h3>${esc(par?LB.siblings:LB.children)}</h3><div class="rel">${rel.map(x=>`<button class="chip" type="button" data-id="${esc(x.i)}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
   panel.scrollTop=0;panel.classList.add('open');
   const host=pv.querySelector('.dg');if(host)drawDiag(host,DG[id]);
   document.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===id&&!b.closest('#panel')));

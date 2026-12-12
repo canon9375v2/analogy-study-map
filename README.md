@@ -1,34 +1,62 @@
-# Claude Skills
+# analogy-study-map
 
-一套自己寫嘅 [Claude](https://claude.ai) skills，大部分用中文寫，教 Claude 用固定流程做事。
-*A small set of Claude skills, written mostly in Chinese.*
+A [Claude](https://claude.ai) skill that turns study notes or an exam syllabus into one interactive page: an
+**analogy map** where every concept is a drawn real-world object, plus a **display board** that shows the details of
+whatever you click.
 
-| Skill | 做咩 *What it does* |
-|---|---|
-| [`analogy-study-map`](skills/analogy-study-map) | 將讀書筆記變成「比喻實物圖 + 展示板」互動網頁：每個概念係一件實物，撳落去右邊展示板就顯示比喻、圖解、數字、考試關鍵字、陷阱同自測題。會先分析用咩比喻最貼，問資料來源（本機路徑／網址／上載），亦可以喺已有嘅圖加新 feature。<br>*Turns study notes into a clickable analogy map with a detail board.* |
-| [`spec`](skills/spec) | 一問一答，將模糊嘅產品點子變成 `SPEC.md`。<br>*Turns a vague idea into a clear spec before coding.* |
-| [`bug`](skills/bug) | 有系統咁調試：重現 → 假設 → 驗證 → 先至改。<br>*Structured debugging: reproduce, hypothesise, verify, then fix.* |
-| [`ship-check`](skills/ship-check) | 上線／交付前嘅檢查清單。<br>*Pre-ship checklist before committing, deploying or sharing.* |
+For example, in an AWS "city" map, EC2 is a staff desk, EBS is the desk's own drawer, EFS is a shared central
+warehouse, and Route 53 is the city's phone book. Clicking an object shows on the board:
 
-## 安裝 *Install*
+- the analogy and a one-line explanation
+- diagrams (flows, comparisons, tiers)
+- numbers to remember
+- exam keywords → the answer to pick
+- traps, and where the analogy breaks
+- self-test questions with answers
+
+## What the skill does
+
+1. **Asks where the material is**: a local path (PDF, Markdown, notes), a web resource, an upload, or no material
+   (it uses the official syllabus).
+2. **Analyses which analogy fits** before drawing: it scores two or three worlds (city, kitchen, hospital, airport…)
+   against the subject's relations, shows how each maps and where each breaks, and lets you choose.
+3. **Builds the page** from a single `map.json` and checks it for gaps (entries with no traps, keywords or
+   self-test questions).
+4. **Adds features later**: new concepts join the same world as a new variant, a new object, or a new area.
+
+## Install
 
 **Claude Code**
 
 ```bash
-git clone https://github.com/canon9375v2/claude-skills.git
-cp -R claude-skills/skills/* ~/.claude/skills/
+git clone https://github.com/canon9375v2/analogy-study-map.git ~/.claude/skills/analogy-study-map
 ```
 
-只要某一個就淨係 copy 嗰個資料夾。*Copy only the folders you want.*
+**claude.ai / Claude app**: download `analogy-study-map.skill` from
+[Releases](https://github.com/canon9375v2/analogy-study-map/releases) and upload it under
+Settings → Capabilities → Skills.
 
-**claude.ai / Claude app**：喺 [Releases](https://github.com/canon9375v2/claude-skills/releases) 下載 `.skill` 檔，再喺 Settings → Capabilities → Skills 上載；或者將個 skill 資料夾 zip 起再上載。
-*Download a `.skill` file from Releases (or zip a skill folder) and upload it under Settings → Capabilities → Skills.*
+Then ask something like *"Turn my AWS notes into an analogy map I can click through"* or
+*"Add Lambda to my city map"*.
 
-## `analogy-study-map` 需要 *Requirements*
+## Files
 
-- Python 3（只用標準庫 *standard library only*）
-- 發佈網頁用 Claude 嘅 artifact 工具；冇都可以喺本機開 `site/index.html`。
-  *Publishing uses Claude's artifact tools; without them, open the built `site/index.html` locally.*
+| Path | Purpose |
+|---|---|
+| `SKILL.md` | The workflow Claude follows |
+| `references/analogy.md` | How to pick and score an analogy world |
+| `references/map-format.md` | The `map.json` format |
+| `references/pictures.md` | Rules for the object pictures (SVG) |
+| `scripts/build_map.py` | `map.json` → `index.html`, with validation and gap report |
+| `scripts/add_feature.py` | Merges new features into an existing `map.json` |
+| `scripts/diagrams.py` | Lays out diagram blocks |
+| `assets/page.tpl.html` | The page template (map, links, board, light/dark, mobile bottom sheet) |
+
+## Requirements
+
+- Python 3 (standard library only)
+- Publishing uses Claude's artifact tools; without them, open the built `site/index.html` locally.
+- The page UI is in English by default; set `lang` and `labels` in `map.json` for other languages.
 
 ## License
 

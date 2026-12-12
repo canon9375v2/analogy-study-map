@@ -104,7 +104,7 @@ def main(src, out_dir):
             errs.append(f'diagram {k}: {ex}')
 
     data = {
-        'T': {'title': M['title'], 'subtitle': M.get('subtitle', ''), 'start': M.get('start', '')},
+        'T': {'title': M['title'], 'subtitle': M.get('subtitle', ''), 'start': M.get('start', ''), 'labels': M.get('labels', {})},
         'D': {i: {f: e[f] for f in KEEP if f in e} | {'i': i} for i, e in E.items()},
         'IMG': IMG, 'L': M['layout'], 'DG': DG,
     }
@@ -112,6 +112,7 @@ def main(src, out_dir):
     tpl = open(TPL, encoding='utf-8').read()
     html = (tpl.replace('/*DATA*/', blob)
                .replace('{{TITLE}}', _esc(M['title']))
+               .replace('{{LANG}}', _esc(M.get('lang', 'en')))
                .replace('{{SUBTITLE}}', _esc(M.get('subtitle', '')))
                .replace('{{SEARCH}}', _esc(M.get('search', M.get('subtitle', '')))))
     os.makedirs(out_dir, exist_ok=True)
